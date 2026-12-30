@@ -5,6 +5,8 @@ on:
     # 09:00 Asia/Kolkata, Monday-Friday (03:30 UTC)
     - cron: "30 3 * * 1-5"
   workflow_dispatch:
+  repository_dispatch:
+    types: [linkedin_screenshot_import]
 
 permissions:
   contents: read

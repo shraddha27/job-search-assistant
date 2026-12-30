@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "run": "node scripts/run.mjs",
-    "browser:check": "node scripts/check-portals.mjs"
+    "browser:check": "node scripts/check-portals.mjs",
+    "import:linkedin": "node scripts/import-linkedin-export.mjs"
   },
   "engines": {
     "node": ">=20"

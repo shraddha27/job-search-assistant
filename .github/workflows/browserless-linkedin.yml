@@ -1,0 +1,46 @@
+name: Browserless LinkedIn Applied Jobs
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Optional task override; leave blank for the default Applied Jobs extraction"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browserless-linkedin-applied
+  cancel-in-progress: false
+
+jobs:
+  applied-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Start Browserless Agent Run and collect result
+        run: npm run browserless:linkedin-applied
+        env:
+          BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS_TOKEN }}
+          BROWSERLESS_PROFILE_LINKEDIN: ${{ secrets.BROWSERLESS_PROFILE_LINKEDIN }}
+          BROWSERLESS_QUERY: ${{ inputs.task }}
+          BROWSERLESS_MAX_WAIT_MS: "600000"
+
+      - name: Upload Browserless result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browserless-linkedin-applied
+          path: output/browserless-linkedin-applied.json
+          if-no-files-found: warn
+          retention-days: 7

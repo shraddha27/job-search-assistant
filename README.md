@@ -54,3 +54,30 @@ Never commit database credentials, cookies, browser profiles, access tokens, or 
 ## Database
 
 The Neon schema is managed separately. The import script requires the existing `companies`, `applications`, `job_status_history`, and `automation_runs` tables.
+
+## Browserless Agent Run: LinkedIn Applied Jobs
+
+The Browserless Agent Run integration starts a cloud browser task that reads the signed-in LinkedIn Applied Jobs tracker and returns structured application data. It does not submit applications, send messages, change account settings, or attempt to bypass login/verification controls.
+
+Configure these GitHub Actions repository secrets before running it:
+
+- `BROWSERLESS_TOKEN`: Browserless API token.
+- `BROWSERLESS_PROFILE_LINKEDIN` (optional): name of a saved Browserless Authenticated Profile containing your LinkedIn session.
+
+Run locally (Node.js 20+):
+
+```bash
+BROWSERLESS_TOKEN=your-token BROWSERLESS_PROFILE_LINKEDIN=your-profile npm run browserless:linkedin-applied
+```
+
+The command calls `POST /agent/run`, polls the returned run ID, pauses for human sign-in/verification when Browserless returns `needs_human`, and saves the final response and action log to `output/browserless-linkedin-applied.json`. If the run is still active after the configured wait window, it reports the run ID rather than silently discarding it.
+
+Optional environment variables:
+
+- `BROWSERLESS_QUERY`: override the plain-English task (minimum 10 characters).
+- `BROWSERLESS_POLL_INTERVAL_MS`: polling interval; default 3000.
+- `BROWSERLESS_MAX_WAIT_MS`: wait window and requested run timeout; default 600000.
+
+**Plan requirement:** Browserless currently documents Agent Run as available only on Cloud plans. Confirm Agent Run entitlement in your Browserless account before running; a free API token alone may not have access. See the [Agent Run API documentation](https://docs.browserless.io/rest-apis/agent-run).
+
+Never put the Browserless token in source files, commits, logs, or chat. If a token has been exposed, revoke it and store its replacement only as the `BROWSERLESS_TOKEN` secret.

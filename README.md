@@ -1,51 +1,40 @@
-# Job Search Assistant (starter)
+# Job Search Assistant
 
-A GitHub Actions starter for tracking applications from LinkedIn, Naukri and Indeed,
-discovering official careers contacts, and preparing follow-ups.
+A free-first job application tracker using Node.js, PostgreSQL (Neon), Playwright, and scheduled GitHub Actions.
 
-## Important current scope
+## Current automation
 
-This starter runs on a weekday schedule and validates/organises application records
-provided in `data/applications.csv`. It does **not** sign in to job portals from a
-cloud runner or scrape private account pages. LinkedIn, Naukri and Indeed may require
-manual login/CAPTCHA and may restrict automated access. Add records through your own
-exports or a locally-run, manually authenticated workflow where permitted.
+- Runs Monday-Friday at 09:00 India Standard Time (03:30 UTC).
+- Checks that the public LinkedIn Jobs, Naukri, and Indeed landing pages are reachable using Playwright.
+- Tests the Neon connection using `DATABASE_URL`.
+- Runs the existing CSV tracker and uploads generated reports as a GitHub Actions artifact.
 
-Official careers-contact discovery and Gmail sending are deliberately not enabled in
-this starter. They need a verified source for each company and a separately configured
-Gmail OAuth integration. Never put passwords, cookies, resume files, personal records,
-or tokens in this public repository.
+## Playwright portal checks
 
-## Setup
+Install dependencies and Chromium:
 
-1. Create a **public** repository named `job-search-assistant` under `shraddha27`.
-2. Upload these files to the repository's `main` branch.
-3. In GitHub, open **Actions** and enable workflows.
-4. Add applications to `data/applications.csv` using the header shown in that file.
-5. Run **Job Search Assistant** manually once from Actions to test it.
+```bash
+npm install
+npx playwright install chromium
+npm run browser:check
+```
 
-The workflow runs Monday-Friday at 03:30 UTC (09:00 India Standard Time).
-GitHub scheduled workflows can be delayed during high load.
+The browser check writes `output/portal-checks.json`. It only visits public landing pages and records basic availability metadata. It does not sign in, scrape private jobseeker pages, read application history, or submit applications.
 
-## CSV columns
+## Application data ingestion
 
-`platform,company,role,applied_date,status,job_url,careers_url,careers_email,contact_source,followup_status,last_contacted,notes`
+For application history, use user-provided CSV exports, supported portal export features, or manually reviewed records. Do not automate access to private account pages or bypass CAPTCHAs, access controls, anti-bot measures, or rate limits. LinkedIn's public developer APIs do not automatically grant access to a member's private applied-jobs or recruiter-view history.
 
-Use `linkedin`, `naukri`, or `indeed` as platform values. Keep `careers_email` blank
-until it has been verified on the company's official website. Do not add duplicate
-follow-ups: use `followup_status=sent` and `last_contacted`.
+Portal availability checks are not a guarantee that a portal is accepting applications or that account-specific data is accessible.
 
-## Next integrations
+## GitHub Actions secrets
 
-- **Portal imports:** use each portal's available export or manually reviewed application
-  data. Do not bypass CAPTCHA, access controls, or rate limits.
-- **Careers contact discovery:** add a search provider/API or a manually reviewed
-  company-site research step. Save the official page URL in `contact_source`.
-- **Gmail:** configure OAuth securely and implement sending only to verified contacts.
-  Start with dry-run mode and inspect the proposed messages before enabling sending.
+Configure the following repository secret:
 
-## Public repository safety
+- `DATABASE_URL`: Neon PostgreSQL connection string for the **development branch**, not production.
 
-This repository is intended to contain code and a blank CSV template only.
-Use GitHub Actions Secrets for any future credentials. Do not commit `.env`, browser
-profiles, cookies, OAuth token files, personal application exports, or your resume.
+Never commit database credentials, cookies, browser profiles, access tokens, or personal exports. If a credential has been pasted into chat or committed, rotate it and update the secret.
+
+## Database
+
+The database schema is managed in Neon. The current scheduled workflow checks connectivity and runs the tracker; portal-specific private account imports are intentionally not implemented.

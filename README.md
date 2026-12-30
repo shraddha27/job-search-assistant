@@ -54,3 +54,24 @@ Never commit database credentials, cookies, browser profiles, access tokens, or 
 ## Database
 
 The Neon schema is managed separately. The import script requires the existing `companies`, `applications`, `job_status_history`, and `automation_runs` tables.
+
+## LinkedIn screenshot import API (Vercel)
+
+The Vercel Node.js function is available at:
+
+`POST /api/linkedin/import-screenshot`
+
+It accepts JSON containing `imageBase64` (base64 without a data-URL prefix) and `mimeType` (`image/png`, `image/jpeg`, or `image/webp`). Images are limited to 4 MB. The endpoint requires `Authorization: Bearer <SCREENSHOT_IMPORT_TOKEN>`.
+
+Configure these **server-side Vercel environment variables** before using the endpoint:
+
+- `SCREENSHOT_IMPORT_TOKEN`: a long random secret used by the uploader.
+- `OPENAI_API_KEY`: API key for screenshot vision extraction (API usage is billed separately from ChatGPT).
+- `DATABASE_URL`: Neon connection string.
+- `GITHUB_DISPATCH_TOKEN`: GitHub token with permission to dispatch repository events (Contents: write for this repository).
+- `GITHUB_REPOSITORY`: optional; defaults to `shraddha27/job-search-assistant`.
+- `OPENAI_VISION_MODEL`: optional; defaults to `gpt-4o-mini`.
+
+The endpoint extracts only visible job-card fields, upserts records into the existing Neon tables, and records status as `clicked_apply` unless the screenshot explicitly shows application completion. It then sends a `linkedin_screenshot_import` repository-dispatch event to start the GitHub Actions workflow.
+
+Do not expose the import token or API keys in browser code, screenshots, repository files, or client-side logs. Use a private uploader or trusted server-side caller. The endpoint does not log or retain the screenshot itself. Deploy the repository to Vercel with the repository root as the project root.

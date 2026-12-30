@@ -1,0 +1,38 @@
+name: Job Search Assistant
+
+on:
+  schedule:
+    # 09:00 Asia/Kolkata, Monday-Friday (03:30 UTC)
+    - cron: "30 3 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: job-search-assistant
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run tracker
+        run: npm run run
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: job-search-report
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14

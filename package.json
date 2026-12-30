@@ -1,0 +1,12 @@
+{
+  "name": "job-search-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "node scripts/run.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

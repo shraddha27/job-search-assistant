@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+data/private/
+data/*.personal.csv
+data/*.json
+auth/
+browser-profile/
+playwright/.auth/
+node_modules/
+.DS_Store

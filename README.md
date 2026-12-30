@@ -54,3 +54,18 @@ Never commit database credentials, cookies, browser profiles, access tokens, or 
 ## Database
 
 The Neon schema is managed separately. The import script requires the existing `companies`, `applications`, `job_status_history`, and `automation_runs` tables.
+
+
+## Import LinkedIn application history
+
+LinkedIn provides an official **Job Applications** data category in its personal data archive. On desktop, open **Settings & Privacy → Data Privacy → Download your data**, select **Job Applications**, and request the archive. LinkedIn says this category contains the application date, company, job title, and job-posting URL. See [LinkedIn's official instructions](https://www.linkedin.com/help/linkedin/answer/a1339364).
+
+After downloading and extracting the archive, run:
+
+```bash
+npm run import:linkedin -- "path/to/Job Applications.csv"
+```
+
+The importer maps the export into the existing application format and uses the normal Neon importer, including deduplication and status history. Set `DATABASE_URL` in your local environment before running if you want it written to Neon. The normalized file is written under `data/private/`, which is git-ignored. Do not upload or commit the original archive; it may contain personal information.
+
+The LinkedIn export is a point-in-time snapshot, not a live feed. Repeat the export when you want to refresh the tracker. Playwright remains responsible for public portal checks; this project does not automate authenticated LinkedIn scraping or store LinkedIn session cookies.

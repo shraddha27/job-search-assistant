@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import pg from "pg";
 
 const { Pool } = pg;
-const inputPath = resolve("data/applications.csv");
+const inputPath = resolve(process.env.APPLICATIONS_CSV || "data/applications.csv");
 const outputDir = resolve("output");
 
 function parseCsvLine(line) {
